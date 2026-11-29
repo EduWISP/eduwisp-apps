@@ -93,7 +93,10 @@ def test_richiesta_parere_e_approvazione_solo_per_lo_studente(scuola):
     richiesta = AppRequest.objects.get()
     assert richiesta.school_class == scuola["c1a"]
     stato = provide(d_anna)["policy"]["apps"]["requests"]
-    assert stato == [{"id": "org.example.dizionario", "status": "pending"}]
+    assert [(v["id"], v["status"], v["family_support"]) for v in stato] == [
+        ("org.example.dizionario", "pending", False)
+    ]
+    assert "reason" not in stato[0] and "decided_at" not in stato[0]
     assert "requests" not in provide(d_luca)["policy"]["apps"]  # solo le proprie
 
     add_opinion(scuola["madre"], richiesta, "Le serve per i compiti di latino.")
@@ -107,7 +110,14 @@ def test_richiesta_parere_e_approvazione_solo_per_lo_studente(scuola):
     assert richiesta.status == RequestStatus.APPROVATA
     assert "org.example.dizionario" in ids(d_anna)
     assert "org.example.dizionario" not in ids(d_luca)  # solo per Anna
-    assert provide(d_anna)["policy"]["apps"]["requests"][0]["status"] == "approved"
+    esito = provide(d_anna)["policy"]["apps"]["requests"][0]
+    assert esito["status"] == "approved" and esito["reason"] == "Utile per le versioni."
+    assert esito["family_support"] is True and esito["name"] == "Dizionario di latino"
+    assert "decided_at" in esito
+    # ADR-0023: allo studente mai il testo dei pareri né il nome del docente
+    testo = str(esito)
+    assert "latino." not in testo.replace("Dizionario di latino", "")
+    assert "prof" not in testo
     azioni = set(AuditEvent.objects.values_list("action", flat=True))
     assert {Action.APP_REQUEST_DECISION, Action.APP_REQUEST_OPINION} <= azioni
 
