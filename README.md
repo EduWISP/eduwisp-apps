@@ -24,6 +24,9 @@ Catalogo app EduWISP **multipiattaforma** (oggi APK Android firmati, sul modello
 EDUWISP_POLICY_PROVIDERS = ["eduwisp_apps.policy.provide"]
 EDUWISP_PUBLIC_URL = "https://eduwisp.scuola.example"  # per gli indirizzi di logo e APK
 EDUWISP_PRIVATE_MEDIA_ROOT = "/var/lib/eduwisp/privato"  # APK, non serviti da nginx
+# APK dell'app EduWISP Studente, firmato con la chiave del DPC (ADR-0023): il DPC la
+# installa su ogni tablet Android. Facoltativo.
+EDUWISP_STUDENT_APP_APK = "/opt/eduwisp/dpc/eduwisp-studente.apk"
 # urls.py: path("", include("eduwisp_apps.urls"))
 ```
 

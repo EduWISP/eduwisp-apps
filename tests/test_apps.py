@@ -316,3 +316,50 @@ def test_archivio_privato_senza_base_dir(settings):
     assert archivio_privato().location == "/var/lib/eduwisp/privato"
     del settings.EDUWISP_PRIVATE_MEDIA_ROOT
     assert archivio_privato().location.endswith("privato")
+
+
+def test_app_dello_studente_installata_su_ogni_tablet(liceo, settings, tmp_path):
+    """ADR-0023: con l'APK sul server, la policy la propone come obbligatoria a ogni tablet."""
+    import hashlib
+
+    d = liceo["tablet"](liceo["c1a"])
+    assert "org.eduwisp.studente" not in {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+    apk = tmp_path / "eduwisp-studente.apk"
+    apk.write_bytes(b"PK app studente")
+    settings.EDUWISP_STUDENT_APP_APK = str(apk)
+    for abilitato in (True, False):  # con e senza elenco di app consentite
+        AppPolicyState.objects.filter(organization=liceo["org"]).update(allowlist_enabled=abilitato)
+        apps = provide(d)["policy"]["apps"]
+        voce = next(a for a in apps["allowed"] if a["id"] == "org.eduwisp.studente")
+        assert voce["required"] is True
+        assert voce["install"] == {
+            "url": "https://demo.example/api/protocol/v0/apps/studente/apk",
+            "sha256": hashlib.sha256(b"PK app studente").hexdigest(),
+            "size": len(b"PK app studente"),
+        }
+        validate(
+            "policy",
+            {
+                "protocol_version": "0",
+                "policy_version": 1,
+                "poll_interval_seconds": 900,
+                "settings": {},
+                "apps": apps,
+            },
+        )
+
+
+def test_download_dell_app_dello_studente(liceo, settings, tmp_path):
+    url = "/api/protocol/v0/apps/studente/apk"
+    d = liceo["tablet"](liceo["c1a"])
+    token = d.issue_token()
+    d.save()
+    api = APIClient()
+    api.credentials(HTTP_AUTHORIZATION="Bearer " + token)
+    assert api.get(url).status_code == 404  # nessun APK configurato
+    apk = tmp_path / "eduwisp-studente.apk"
+    apk.write_bytes(b"PK app studente")
+    settings.EDUWISP_STUDENT_APP_APK = str(apk)
+    assert APIClient().get(url).status_code == 401
+    r = api.get(url)
+    assert r.status_code == 200 and b"".join(r.streaming_content) == b"PK app studente"

@@ -7,6 +7,7 @@ from eduwisp_devices.api.views import ProtocolView, error
 from eduwisp_protocol import PROTOCOL_VERSION
 from rest_framework.response import Response
 
+from . import student_app
 from .models import App, PlatformApp, PlatformStatus
 from .policy import classe_del_dispositivo, required_apps, studente_del_dispositivo
 from .requests import NotPersonalDevice, create_request
@@ -38,6 +39,27 @@ class ApkView(ProtocolView):
             content_type="application/vnd.android.package-archive",
         )
         risposta["X-Content-SHA256"] = app.apk_sha256
+        return risposta
+
+
+class StudentAppApkView(ProtocolView):
+    """APK dell'app dello studente (ADR-0023): solo per i tablet Android registrati."""
+
+    def get(self, request):
+        device, err = self.authenticated_device(request)
+        if err:
+            return err
+        p = student_app.apk()
+        if p is None or device.platform != "android":
+            return error("not_found", "APK non disponibile.", 404)
+        sha256, _ = student_app.impronta(p)
+        risposta = FileResponse(
+            p.open("rb"),
+            as_attachment=True,
+            filename=f"{student_app.ID}.apk",
+            content_type="application/vnd.android.package-archive",
+        )
+        risposta["X-Content-SHA256"] = sha256
         return risposta
 
 

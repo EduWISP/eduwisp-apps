@@ -9,3 +9,4 @@
 - Elenco unico con la spunta «obbligatoria» (sostituisce l'elenco separato, dati convertiti dalla migrazione), logo e APK nel catalogo, download degli APK solo per i tablet dell'istituto, app Argo nel catalogo della piattaforma (ADR-0020). / *Single list with required flag, app logos and APKs, Argo apps.*
 - App per il singolo studente e richieste di app con parere della famiglia e decisione motivata del docente (ADR-0021). / *Per-student apps and app requests.*
 - Esito delle richieste nella policy del tablet per l'app dello studente: nome, date, motivazione del docente e parere favorevole sì/no, senza il testo dei pareri (ADR-0023). / *Request outcome in the tablet policy for the student app.*
+- App EduWISP Studente installata dal DPC su ogni tablet Android: voce obbligatoria di piattaforma nella policy e download riservato ai tablet registrati, con l'APK indicato da `EDUWISP_STUDENT_APP_APK` (ADR-0023). / *Student app installed by the DPC on every Android tablet.*
