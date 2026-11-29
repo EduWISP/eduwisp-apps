@@ -27,6 +27,8 @@ EDUWISP_PRIVATE_MEDIA_ROOT = "/var/lib/eduwisp/privato"  # APK, non serviti da n
 # APK dell'app EduWISP Studente, firmato con la chiave del DPC (ADR-0023): il DPC la
 # installa su ogni tablet Android. Facoltativo.
 EDUWISP_STUDENT_APP_APK = "/opt/eduwisp/dpc/eduwisp-studente.apk"
+# APK firmato del DPC: i tablet già registrati si aggiornano da soli. Facoltativo.
+EDUWISP_DPC_APK = "/opt/eduwisp/dpc/eduwisp-dpc.apk"
 # urls.py: path("", include("eduwisp_apps.urls"))
 ```
 

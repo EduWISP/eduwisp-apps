@@ -4,16 +4,16 @@
 
 from django.urls import path
 
-from .views import ApkView, AppRequestView, StudentAppApkView
+from .views import ApkView, AppRequestView, PlatformApkView
 
 app_name = "eduwisp_apps"
 
 urlpatterns = [
     path("api/protocol/v0/apps/<int:pk>/apk", ApkView.as_view(), name="apk"),
     path(
-        "api/protocol/v0/apps/studente/apk",
-        StudentAppApkView.as_view(),
-        name="student_app_apk",
+        "api/protocol/v0/apps/<slug:nome>/apk",
+        PlatformApkView.as_view(),
+        name="platform_apk",
     ),
     path("api/protocol/v0/app-requests", AppRequestView.as_view(), name="app_requests"),
 ]

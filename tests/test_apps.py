@@ -351,6 +351,7 @@ def test_app_dello_studente_installata_su_ogni_tablet(liceo, settings, tmp_path)
 
 def test_download_dell_app_dello_studente(liceo, settings, tmp_path):
     url = "/api/protocol/v0/apps/studente/apk"
+    assert APIClient().get("/api/protocol/v0/apps/sconosciuta/apk").status_code == 401
     d = liceo["tablet"](liceo["c1a"])
     token = d.issue_token()
     d.save()
@@ -363,3 +364,20 @@ def test_download_dell_app_dello_studente(liceo, settings, tmp_path):
     assert APIClient().get(url).status_code == 401
     r = api.get(url)
     assert r.status_code == 200 and b"".join(r.streaming_content) == b"PK app studente"
+
+
+def test_il_dpc_si_aggiorna_da_solo(liceo, settings, tmp_path):
+    """Con l'APK del DPC sul server, la policy lo propone come app obbligatoria da aggiornare."""
+    d = liceo["tablet"](liceo["c1a"])
+    apk = tmp_path / "eduwisp-dpc.apk"
+    apk.write_bytes(b"PK dpc")
+    settings.EDUWISP_DPC_APK = str(apk)
+    voce = next(a for a in provide(d)["policy"]["apps"]["allowed"] if a["id"] == "org.eduwisp.dpc")
+    assert voce["install"]["url"] == "https://demo.example/api/protocol/v0/apps/dpc/apk"
+    token = d.issue_token()
+    d.save()
+    api = APIClient()
+    api.credentials(HTTP_AUTHORIZATION="Bearer " + token)
+    r = api.get("/api/protocol/v0/apps/dpc/apk")
+    assert r.status_code == 200 and b"".join(r.streaming_content) == b"PK dpc"
+    assert api.get("/api/protocol/v0/apps/sconosciuta/apk").status_code == 404
