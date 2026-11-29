@@ -5,7 +5,8 @@
 - ``blocked``: app vietate dalla piattaforma, sempre (anche senza elenco di app consentite).
 - ``allowed``: con l'elenco attivo, catalogo della piattaforma + regole dell'istituto +
   sblocchi temporanei della classe; senza elenco, solo le app obbligatorie.
-- ``required``: app obbligatorie decise dall'istituto (ADR-0019).
+- ``required``: app obbligatorie decise dall'istituto (ADR-0019), più l'app dello studente
+  installata su ogni tablet Android quando il server ne ha l'APK (ADR-0023).
 """
 
 from django.conf import settings
@@ -14,6 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from eduwisp_devices.models import DeviceAssignment
 
+from . import student_app
 from .models import (
     AppPolicyState,
     AppRule,
@@ -182,12 +184,16 @@ def provide(device):
             device, classe_del_dispositivo(device), studente_del_dispositivo(device)
         )
         obbligatorie = sorted(set(obbligatorie_app) - vietate)
-        if not vietate and not obbligatorie:
+        if not vietate and not obbligatorie and student_app.entry(device) is None:
             return None
         apps = {
             "mode": "blocklist",
             "allowed": [voce_obbligatoria(obbligatorie_app[i]) for i in obbligatorie],
         }
+    # App dello studente (ADR-0023): installata dal DPC su ogni tablet, mai sospesa.
+    app_studente = student_app.entry(device)
+    if app_studente is not None:
+        apps["allowed"] = [a for a in apps["allowed"] if a["id"] != student_app.ID] + [app_studente]
     apps["blocked"] = sorted(vietate)
     richieste = requests_of_student(studente_del_dispositivo(device))
     if richieste:
