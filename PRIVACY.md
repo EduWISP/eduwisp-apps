@@ -18,6 +18,7 @@ Documento vivo: va aggiornato a ogni modifica che riguarda dati personali. Rifer
 
 - Si registrano: studente, classe, app richiesta, motivazione facoltativa dello studente, pareri dei familiari con motivazione, decisione con motivazione e autore.
 - Le vedono solo i docenti della classe, il dirigente e la famiglia (per i maggiorenni solo con il loro consenso); mai in elenchi generali (FAQ del Garante 6 e 7).
+- Al tablet dello studente (e quindi all'app dello studente, ADR-0023) arrivano solo stato, date, motivazione della decisione e se c'è un parere favorevole della famiglia: mai il testo dei pareri né il nome del docente.
 - Le app per il singolo studente non riportano il motivo (per esempio un PDP): nessun dato sulla salute.
 
 ## Da definire prima dello sviluppo

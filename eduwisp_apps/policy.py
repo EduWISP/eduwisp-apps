@@ -137,15 +137,37 @@ def allowed_apps(device, now=None, vietate=None):
 
 
 def requests_of_student(studente):
-    """Stato dell'ultima richiesta per ogni app dello studente (ADR-0021)."""
-    from .models import AppRequest
+    """Ultima richiesta per ogni app dello studente, con l'esito (ADR-0021, ADR-0023).
+
+    Allo studente arrivano la motivazione del docente e se la famiglia è favorevole (sì/no):
+    mai il testo dei pareri dei familiari né il nome del docente.
+    """
+    from django.db.models import Exists, OuterRef
+
+    from .models import AppRequest, AppRequestOpinion
 
     if studente is None:
         return []
+    recenti = (
+        AppRequest.objects.filter(student=studente)
+        .annotate(favorevole=Exists(AppRequestOpinion.objects.filter(request=OuterRef("pk"))))
+        .order_by("-created_at", "-pk")[:500]
+    )
     ultime = {}
-    for r in AppRequest.objects.filter(student=studente).order_by("created_at")[:500]:
-        ultime[r.identifier] = r.status
-    return [{"id": i, "status": st} for i, st in sorted(ultime.items())][:200]
+    for r in recenti:
+        if r.identifier in ultime:
+            continue
+        voce = {"id": r.identifier, "status": r.status}
+        if r.name:
+            voce["name"] = r.name[:100]
+        voce["requested_at"] = r.created_at.isoformat()
+        if r.decided_at:
+            voce["decided_at"] = r.decided_at.isoformat()
+        if r.decision_reason.strip():
+            voce["reason"] = r.decision_reason.strip()[:1000]
+        voce["family_support"] = r.favorevole
+        ultime[r.identifier] = voce
+    return [ultime[i] for i in sorted(ultime)][:200]
 
 
 def provide(device):

@@ -8,3 +8,4 @@
 - Catalogo della piattaforma (app consentite ovunque e app vietate: social, incontri, VPN, Tor), app obbligatorie dell'istituto, modalità `blocklist` quando l'elenco non è attivo (ADR-0019). / *Platform catalogue (allowed and forbidden apps), required apps, blocklist mode.*
 - Elenco unico con la spunta «obbligatoria» (sostituisce l'elenco separato, dati convertiti dalla migrazione), logo e APK nel catalogo, download degli APK solo per i tablet dell'istituto, app Argo nel catalogo della piattaforma (ADR-0020). / *Single list with required flag, app logos and APKs, Argo apps.*
 - App per il singolo studente e richieste di app con parere della famiglia e decisione motivata del docente (ADR-0021). / *Per-student apps and app requests.*
+- Esito delle richieste nella policy del tablet per l'app dello studente: nome, date, motivazione del docente e parere favorevole sì/no, senza il testo dei pareri (ADR-0023). / *Request outcome in the tablet policy for the student app.*
