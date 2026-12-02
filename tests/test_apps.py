@@ -397,7 +397,7 @@ def test_equivalenti_samsung(liceo):
     AppRule.objects.create(organization=liceo["org"], app=app)
     ids = {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
     assert {"com.android.camera2", "com.sec.android.app.camera"} <= ids
-    assert "com.sec.android.gallery3d" not in ids
+    assert "com.sec.android.app.myfiles" not in ids
     PlatformApp.objects.create(
         name="Fotocamera Samsung",
         identifier="com.sec.android.app.camera",
@@ -408,6 +408,40 @@ def test_equivalenti_samsung(liceo):
     assert "com.android.camera2" in ids and "com.sec.android.app.camera" not in ids
     pacchetti = [p for g in GRUPPI_ANDROID for p in g]
     assert len(pacchetti) == len(set(pacchetti))
+
+
+def test_con_la_fotocamera_anche_la_galleria(liceo):
+    """Chi scatta rivede e cancella le proprie foto; la galleria da sola non apre la fotocamera."""
+    from eduwisp_apps.equivalents import FOTOCAMERA, GALLERIA
+    from eduwisp_apps.models import PlatformApp, PlatformStatus
+
+    d = liceo["tablet"](liceo["c1a"])
+
+    def consentite():
+        return {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+
+    galleria = App.objects.create(
+        organization=liceo["org"], name="Galleria", identifier="com.sec.android.gallery3d"
+    )
+    regola = AppRule.objects.create(organization=liceo["org"], app=galleria)
+    assert consentite() >= GALLERIA and not consentite() & FOTOCAMERA
+    regola.delete()
+    camera = App.objects.create(
+        organization=liceo["org"], name="Camera", identifier="com.sec.android.app.camera"
+    )
+    unlock(liceo["docente"], liceo["c1a"], camera, 60)
+    voci = {a["id"]: a for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert voci["com.sec.android.gallery3d"]["until"] == voci[camera.identifier]["until"]
+    AppRule.objects.create(organization=liceo["org"], app=camera)
+    assert consentite() >= GALLERIA and "com.sec.android.app.myfiles" not in consentite()
+    # Una galleria vietata dalla piattaforma resta vietata.
+    PlatformApp.objects.create(
+        name="Galleria Samsung",
+        identifier="com.sec.android.gallery3d",
+        category="prova",
+        status=PlatformStatus.VIETATA,
+    )
+    assert "com.sec.android.gallery3d" not in consentite()
 
 
 def test_equivalenti_negli_sblocchi(liceo):

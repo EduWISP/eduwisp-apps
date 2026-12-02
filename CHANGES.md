@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- Con la fotocamera è consentita anche la galleria preinstallata, per rivedere e cancellare le proprie foto (dalle prove sul tablet vero); mai se è vietata. / *Allowing the camera also allows the preinstalled gallery, to review and delete one's photos.*
 - App di sistema equivalenti (`equivalents.py`): consentire o sbloccare Fotocamera, File, Galleria, Calcolatrice, Registratore o Orologio vale anche per i pacchetti di Google e Samsung; le app vietate restano escluse. / *Equivalent system apps: allowing Camera, Files, Gallery, Calculator, Recorder or Clock also covers the Google and Samsung packages; forbidden apps stay excluded.*
 - Creazione del repository (fase di progettazione). / *Repository created (design phase).*
 - Licenza AGPL-3.0-or-later con termini aggiuntivi (sezione 7), publiccode.yml e controllo DCO. / *AGPL-3.0-or-later licence with additional terms, publiccode.yml and DCO check.*
