@@ -381,3 +381,40 @@ def test_il_dpc_si_aggiorna_da_solo(liceo, settings, tmp_path):
     r = api.get("/api/protocol/v0/apps/dpc/apk")
     assert r.status_code == 200 and b"".join(r.streaming_content) == b"PK dpc"
     assert api.get("/api/protocol/v0/apps/sconosciuta/apk").status_code == 404
+
+
+def test_equivalenti_samsung(liceo):
+    """Consentita la fotocamera di Android, funziona anche quella di Samsung; le vietate mai."""
+    from eduwisp_apps.equivalents import GRUPPI_ANDROID
+    from eduwisp_apps.models import PlatformApp, PlatformStatus
+
+    d = liceo["tablet"](liceo["c1a"])
+    ids = {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert "com.sec.android.app.camera" not in ids
+    app = App.objects.create(
+        organization=liceo["org"], name="Fotocamera", identifier="com.android.camera2"
+    )
+    AppRule.objects.create(organization=liceo["org"], app=app)
+    ids = {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert {"com.android.camera2", "com.sec.android.app.camera"} <= ids
+    assert "com.sec.android.gallery3d" not in ids
+    PlatformApp.objects.create(
+        name="Fotocamera Samsung",
+        identifier="com.sec.android.app.camera",
+        category="prova",
+        status=PlatformStatus.VIETATA,
+    )
+    ids = {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert "com.android.camera2" in ids and "com.sec.android.app.camera" not in ids
+    pacchetti = [p for g in GRUPPI_ANDROID for p in g]
+    assert len(pacchetti) == len(set(pacchetti))
+
+
+def test_equivalenti_negli_sblocchi(liceo):
+    d = liceo["tablet"](liceo["c1a"])
+    app = App.objects.create(
+        organization=liceo["org"], name="File", identifier="com.android.documentsui"
+    )
+    unlock(liceo["docente"], liceo["c1a"], app, 60)
+    voci = {a["id"]: a for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert voci["com.sec.android.app.myfiles"]["until"] == voci["com.android.documentsui"]["until"]

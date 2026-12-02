@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- App di sistema equivalenti (`equivalents.py`): consentire o sbloccare Fotocamera, File, Galleria, Calcolatrice, Registratore o Orologio vale anche per i pacchetti di Google e Samsung; le app vietate restano escluse. / *Equivalent system apps: allowing Camera, Files, Gallery, Calculator, Recorder or Clock also covers the Google and Samsung packages; forbidden apps stay excluded.*
 - Creazione del repository (fase di progettazione). / *Repository created (design phase).*
 - Licenza AGPL-3.0-or-later con termini aggiuntivi (sezione 7), publiccode.yml e controllo DCO. / *AGPL-3.0-or-later licence with additional terms, publiccode.yml and DCO check.*
 - Prototipo v0 (ADR-0019): catalogo dell'istituto, app consentite per istituto, indirizzo e classe, sblocchi temporanei dei docenti (massimo 4 ore, registrati), contributo alla policy per eduwisp-devices. / *v0 prototype: app allowlist and audited temporary unlocks.*
