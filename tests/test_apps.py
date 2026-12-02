@@ -383,11 +383,35 @@ def test_il_dpc_si_aggiorna_da_solo(liceo, settings, tmp_path):
     assert api.get("/api/protocol/v0/apps/sconosciuta/apk").status_code == 404
 
 
+def test_fotocamera_e_galleria_in_partenza(liceo):
+    """Nessuna richiesta da fare: si scatta, si rivede e si cancella su ogni tablet."""
+    from eduwisp_apps.models import PlatformApp, PlatformStatus
+
+    d = liceo["tablet"](liceo["c1a"])
+
+    def consentite():
+        return {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+
+    assert {"com.sec.android.app.camera", "com.sec.android.gallery3d"} <= consentite()
+    assert "com.sec.android.app.myfiles" not in consentite()
+    # L'amministratore può sempre vietarle.
+    PlatformApp.objects.create(
+        name="Camera Samsung",
+        identifier="com.sec.android.app.camera",
+        category="prova",
+        status=PlatformStatus.VIETATA,
+    )
+    assert "com.sec.android.app.camera" not in consentite()
+
+
 def test_equivalenti_samsung(liceo):
     """Consentita la fotocamera di Android, funziona anche quella di Samsung; le vietate mai."""
     from eduwisp_apps.equivalents import GRUPPI_ANDROID
     from eduwisp_apps.models import PlatformApp, PlatformStatus
 
+    PlatformApp.objects.filter(
+        identifier__in=["com.android.camera2", "com.android.gallery3d"]
+    ).delete()  # l'amministratore le ha tolte dal catalogo
     d = liceo["tablet"](liceo["c1a"])
     ids = {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
     assert "com.sec.android.app.camera" not in ids
@@ -415,6 +439,9 @@ def test_con_la_fotocamera_anche_la_galleria(liceo):
     from eduwisp_apps.equivalents import FOTOCAMERA, GALLERIA
     from eduwisp_apps.models import PlatformApp, PlatformStatus
 
+    PlatformApp.objects.filter(
+        identifier__in=["com.android.camera2", "com.android.gallery3d"]
+    ).delete()  # l'amministratore le ha tolte dal catalogo
     d = liceo["tablet"](liceo["c1a"])
 
     def consentite():

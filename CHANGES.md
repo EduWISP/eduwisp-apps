@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- Fotocamera e Galleria preinstallate consentite in partenza in tutti gli istituti con l'elenco di app consentite; l'amministratore può toglierle o vietarle, la scuola può spegnere la fotocamera dalla policy. / *Preinstalled camera and gallery allowed by default in every school; admins can remove or forbid them.*
 - Con la fotocamera è consentita anche la galleria preinstallata, per rivedere e cancellare le proprie foto (dalle prove sul tablet vero); mai se è vietata. / *Allowing the camera also allows the preinstalled gallery, to review and delete one's photos.*
 - App di sistema equivalenti (`equivalents.py`): consentire o sbloccare Fotocamera, File, Galleria, Calcolatrice, Registratore o Orologio vale anche per i pacchetti di Google e Samsung; le app vietate restano escluse. / *Equivalent system apps: allowing Camera, Files, Gallery, Calculator, Recorder or Clock also covers the Google and Samsung packages; forbidden apps stay excluded.*
 - Creazione del repository (fase di progettazione). / *Repository created (design phase).*
