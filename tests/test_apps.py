@@ -479,3 +479,17 @@ def test_equivalenti_negli_sblocchi(liceo):
     unlock(liceo["docente"], liceo["c1a"], app, 60)
     voci = {a["id"]: a for a in provide(d)["policy"]["apps"]["allowed"]}
     assert voci["com.sec.android.app.myfiles"]["until"] == voci["com.android.documentsui"]["until"]
+
+
+def test_versione_leggera_uguale_alla_policy(liceo, django_assert_max_num_queries):
+    d = liceo["tablet"](liceo["c1a"])
+    prima = provide(d)["version"]
+    assert provide.version(d) == prima
+    app = App.objects.create(
+        organization=liceo["org"], name="Mappe", identifier="com.example.mappe"
+    )
+    s = unlock(liceo["docente"], liceo["c1a"], app, 15)
+    assert s.ends_at - s.starts_at == timedelta(minutes=15)
+    assert provide.version(d) == provide(d)["version"] > prima
+    with django_assert_max_num_queries(3):
+        provide.version(d)

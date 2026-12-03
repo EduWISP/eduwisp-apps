@@ -13,7 +13,7 @@ from eduwisp_school.queries import classes_for_teacher
 
 from .models import MAX_SBLOCCO, App, AppRule, PlatformApp, PlatformStatus, TemporaryUnlock
 
-DURATE_MINUTI = (30, 60, 120, 240)
+DURATE_MINUTI = (15, 30, 45, 60, 120, 240)
 
 
 def _puo_sbloccare(user, school_class):

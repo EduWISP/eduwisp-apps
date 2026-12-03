@@ -176,11 +176,16 @@ def requests_of_student(studente):
     return [ultime[i] for i in sorted(ultime)][:200]
 
 
+def versione(device):
+    """Solo il numero di versione, per le richieste frequenti dei tablet (due letture)."""
+    stato = AppPolicyState.objects.filter(organization=device.organization).first()
+    catalogo = PlatformCatalogVersion.objects.filter(pk=1).first()
+    return (stato.version if stato else 0) + (catalogo.version if catalogo else 0)
+
+
 def provide(device):
     stato = AppPolicyState.objects.filter(organization=device.organization).first()
     vietate = _piattaforma(device, PlatformStatus.VIETATA)
-    catalogo = PlatformCatalogVersion.objects.filter(pk=1).first()
-    versione = (stato.version if stato else 0) + (catalogo.version if catalogo else 0)
     if stato is not None and stato.allowlist_enabled:
         apps = {"mode": "allowlist", "allowed": allowed_apps(device, vietate=vietate)}
     else:
@@ -204,4 +209,7 @@ def provide(device):
     richieste = requests_of_student(studente_del_dispositivo(device))
     if richieste:
         apps["requests"] = richieste
-    return {"policy": {"apps": apps}, "version": versione}
+    return {"policy": {"apps": apps}, "version": versione(device)}
+
+
+provide.version = versione
