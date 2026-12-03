@@ -381,3 +381,101 @@ def test_il_dpc_si_aggiorna_da_solo(liceo, settings, tmp_path):
     r = api.get("/api/protocol/v0/apps/dpc/apk")
     assert r.status_code == 200 and b"".join(r.streaming_content) == b"PK dpc"
     assert api.get("/api/protocol/v0/apps/sconosciuta/apk").status_code == 404
+
+
+def test_fotocamera_e_galleria_in_partenza(liceo):
+    """Nessuna richiesta da fare: si scatta, si rivede e si cancella su ogni tablet."""
+    from eduwisp_apps.models import PlatformApp, PlatformStatus
+
+    d = liceo["tablet"](liceo["c1a"])
+
+    def consentite():
+        return {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+
+    assert {"com.sec.android.app.camera", "com.sec.android.gallery3d"} <= consentite()
+    assert "com.sec.android.app.myfiles" not in consentite()
+    # L'amministratore può sempre vietarle.
+    PlatformApp.objects.create(
+        name="Camera Samsung",
+        identifier="com.sec.android.app.camera",
+        category="prova",
+        status=PlatformStatus.VIETATA,
+    )
+    assert "com.sec.android.app.camera" not in consentite()
+
+
+def test_equivalenti_samsung(liceo):
+    """Consentita la fotocamera di Android, funziona anche quella di Samsung; le vietate mai."""
+    from eduwisp_apps.equivalents import GRUPPI_ANDROID
+    from eduwisp_apps.models import PlatformApp, PlatformStatus
+
+    PlatformApp.objects.filter(
+        identifier__in=["com.android.camera2", "com.android.gallery3d"]
+    ).delete()  # l'amministratore le ha tolte dal catalogo
+    d = liceo["tablet"](liceo["c1a"])
+    ids = {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert "com.sec.android.app.camera" not in ids
+    app = App.objects.create(
+        organization=liceo["org"], name="Fotocamera", identifier="com.android.camera2"
+    )
+    AppRule.objects.create(organization=liceo["org"], app=app)
+    ids = {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert {"com.android.camera2", "com.sec.android.app.camera"} <= ids
+    assert "com.sec.android.app.myfiles" not in ids
+    PlatformApp.objects.create(
+        name="Fotocamera Samsung",
+        identifier="com.sec.android.app.camera",
+        category="prova",
+        status=PlatformStatus.VIETATA,
+    )
+    ids = {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert "com.android.camera2" in ids and "com.sec.android.app.camera" not in ids
+    pacchetti = [p for g in GRUPPI_ANDROID for p in g]
+    assert len(pacchetti) == len(set(pacchetti))
+
+
+def test_con_la_fotocamera_anche_la_galleria(liceo):
+    """Chi scatta rivede e cancella le proprie foto; la galleria da sola non apre la fotocamera."""
+    from eduwisp_apps.equivalents import FOTOCAMERA, GALLERIA
+    from eduwisp_apps.models import PlatformApp, PlatformStatus
+
+    PlatformApp.objects.filter(
+        identifier__in=["com.android.camera2", "com.android.gallery3d"]
+    ).delete()  # l'amministratore le ha tolte dal catalogo
+    d = liceo["tablet"](liceo["c1a"])
+
+    def consentite():
+        return {a["id"] for a in provide(d)["policy"]["apps"]["allowed"]}
+
+    galleria = App.objects.create(
+        organization=liceo["org"], name="Galleria", identifier="com.sec.android.gallery3d"
+    )
+    regola = AppRule.objects.create(organization=liceo["org"], app=galleria)
+    assert consentite() >= GALLERIA and not consentite() & FOTOCAMERA
+    regola.delete()
+    camera = App.objects.create(
+        organization=liceo["org"], name="Camera", identifier="com.sec.android.app.camera"
+    )
+    unlock(liceo["docente"], liceo["c1a"], camera, 60)
+    voci = {a["id"]: a for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert voci["com.sec.android.gallery3d"]["until"] == voci[camera.identifier]["until"]
+    AppRule.objects.create(organization=liceo["org"], app=camera)
+    assert consentite() >= GALLERIA and "com.sec.android.app.myfiles" not in consentite()
+    # Una galleria vietata dalla piattaforma resta vietata.
+    PlatformApp.objects.create(
+        name="Galleria Samsung",
+        identifier="com.sec.android.gallery3d",
+        category="prova",
+        status=PlatformStatus.VIETATA,
+    )
+    assert "com.sec.android.gallery3d" not in consentite()
+
+
+def test_equivalenti_negli_sblocchi(liceo):
+    d = liceo["tablet"](liceo["c1a"])
+    app = App.objects.create(
+        organization=liceo["org"], name="File", identifier="com.android.documentsui"
+    )
+    unlock(liceo["docente"], liceo["c1a"], app, 60)
+    voci = {a["id"]: a for a in provide(d)["policy"]["apps"]["allowed"]}
+    assert voci["com.sec.android.app.myfiles"]["until"] == voci["com.android.documentsui"]["until"]

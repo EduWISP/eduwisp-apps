@@ -17,6 +17,7 @@ from django.utils import timezone
 from eduwisp_devices.models import DeviceAssignment
 
 from . import platform_apps
+from .equivalents import equivalenti
 from .models import (
     AppPolicyState,
     AppRule,
@@ -119,6 +120,8 @@ def allowed_apps(device, now=None, vietate=None):
         )
         | obbligatorie
     ) - vietate
+    # La stessa app di sistema cambia pacchetto secondo la marca del tablet
+    sempre = {e for i in sempre for e in equivalenti(device.platform, i)} - vietate
     elenco = [
         voce_obbligatoria(obbligatorie_app[i]) if i in obbligatorie else {"id": i}
         for i in sorted(sempre)
@@ -132,9 +135,9 @@ def allowed_apps(device, now=None, vietate=None):
             ends_at__gt=now,
             ended_early_at__isnull=True,
         ).select_related("app"):
-            i = s.app.identifier
-            if i not in sempre and i not in vietate:
-                scadenze[i] = max(scadenze.get(i, s.ends_at), s.ends_at)
+            for i in equivalenti(device.platform, s.app.identifier):
+                if i not in sempre and i not in vietate:
+                    scadenze[i] = max(scadenze.get(i, s.ends_at), s.ends_at)
         elenco += [{"id": i, "until": t.isoformat()} for i, t in sorted(scadenze.items())]
     return elenco
 
