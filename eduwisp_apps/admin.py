@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 from django.contrib import admin
+from eduwisp_users.admin_sites import school_admin
 from eduwisp_users.models import Role
 from eduwisp_users.tenancy import OrganizationScopedAdminMixin
 
@@ -13,7 +14,7 @@ class ScopedAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
     organization_roles = MANAGERS
 
 
-@admin.register(models.AppPolicyState)
+@admin.register(models.AppPolicyState, site=school_admin)
 class AppPolicyStateAdmin(ScopedAdmin):
     list_display = ["organization", "allowlist_enabled", "version"]
 
@@ -26,7 +27,7 @@ class AppRuleInline(OrganizationScopedAdminMixin, admin.TabularInline):
     autocomplete_fields = ["student"]
 
 
-@admin.register(models.App)
+@admin.register(models.App, site=school_admin)
 class AppAdmin(ScopedAdmin):
     """Elenco unico (ADR-0020): l'app, dove è consentita e se è obbligatoria."""
 
@@ -40,7 +41,7 @@ class AppAdmin(ScopedAdmin):
         return bool(obj.apk)
 
 
-@admin.register(models.AppRule)
+@admin.register(models.AppRule, site=school_admin)
 class AppRuleAdmin(ScopedAdmin):
     list_display = ["app", "track", "school_class", "student", "required", "organization"]
     autocomplete_fields = ["app", "student"]
@@ -48,7 +49,7 @@ class AppRuleAdmin(ScopedAdmin):
     list_filter = ["required", "track"]
 
 
-@admin.register(models.TemporaryUnlock)
+@admin.register(models.TemporaryUnlock, site=school_admin)
 class TemporaryUnlockAdmin(ScopedAdmin):
     """Gli sblocchi si creano dal portale (docenti); qui solo consultazione."""
 
@@ -62,7 +63,7 @@ class TemporaryUnlockAdmin(ScopedAdmin):
         return False
 
 
-@admin.register(models.PlatformApp)
+@admin.register(models.PlatformApp, site=school_admin)
 class PlatformAppAdmin(admin.ModelAdmin):
     """Solo l'amministratore di sistema decide le app consentite o vietate ovunque."""
 
@@ -90,7 +91,7 @@ class AppRequestOpinionInline(admin.TabularInline):
         return False
 
 
-@admin.register(models.AppRequest)
+@admin.register(models.AppRequest, site=school_admin)
 class AppRequestAdmin(ScopedAdmin):
     """Consultazione: le decisioni si prendono dal portale, con motivazione (ADR-0021)."""
 

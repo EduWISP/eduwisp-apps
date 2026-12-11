@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
-from django.contrib import admin
 from django.urls import include, path
+from eduwisp_users.admin_sites import school_admin
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path("school/", school_admin.urls),
     path("", include("eduwisp_devices.urls")),
     path("", include("eduwisp_apps.urls")),
 ]
